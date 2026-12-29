@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import PassportBooklet from "@/components/passport/PassportBooklet";
@@ -35,14 +36,17 @@ async function AccountDetails() {
       imageUrl,
     },
     termLabel: term.label,
-    stamps: slots
-      .filter((slot) => slot.state === "attended")
-      .map(({ meeting }) => ({
-        id: meeting.id,
-        title: meeting.title,
-        startsAt: meeting.startsAt.toISOString(),
-        imageUrl: meeting.stampImageUrl,
-      })),
+    stamps: slots.map(({ meeting, state, checkIn }) => ({
+      id: meeting.id,
+      title: meeting.title,
+      startsAt: meeting.startsAt.toISOString(),
+      endsAt: meeting.endsAt.toISOString(),
+      location: meeting.location,
+      description: meeting.description,
+      imageUrl: meeting.stampImageUrl,
+      state,
+      checkedInAt: checkIn?.checkedInAt.toISOString() ?? null,
+    })),
   };
 
   return (
@@ -54,6 +58,14 @@ async function AccountDetails() {
         <p className="text-sm text-gray-400">
           This page is only available when you are signed in.
         </p>
+        {user.isOfficer ? (
+          <Link
+            href="/officer"
+            className="text-sm text-[#4a8fd4] underline-offset-4 hover:underline"
+          >
+            Officer tools
+          </Link>
+        ) : null}
       </div>
       <PassportBooklet passport={passport} />
     </div>
